@@ -4,6 +4,7 @@ internal sealed class StagedFile(string destination) : IDisposable {
     private bool created;
 
     internal string Destination { get; } = destination;
+    // A sibling temporary file keeps the final rename on the same filesystem.
     internal string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(destination)!,
         $".mnx-rpa-{Guid.NewGuid():N}.tmp");
 
