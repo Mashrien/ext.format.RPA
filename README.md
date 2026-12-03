@@ -6,8 +6,13 @@ Browse, preview, extract, add, replace, delete and create RPA 3.0 archives. Edit
 
 ## Install
 
-Version 1.0.3 supports MNXArchiver 2.0.0 through 2.1.999 and uses native ABI 1.
-It adds seekable entry streams for video previews in MNXArchiver 2.1.1.
+Version 2.0.0 requires an **x86-64-v3 CPU and OS support for AVX2** with
+its default Linux x64 and Windows x64 NativeAOT builds. AVX-512 is not enabled
+or required by this target. Use **MNXArchiver 3.0** to load plugin 2.0 releases;
+earlier stock hosts only accept plugin 1.0 releases. Native ABI 1 is unchanged.
+
+The descriptor accepts MNXArchiver 2.0.0 through 3.0.999.
+Seekable entry streams remain available for video previews.
 Download the ZIP for your OS and CPU architecture, extract `ext.format.RPA.mnxp`,
 and place it in the plugin folder. In MNXArchiver use **Help → Open Plugins Dir**
 to open that folder and **Help → About** to confirm the extension loaded after restarting.
@@ -19,6 +24,11 @@ Install [MNXArchiver](https://github.com/Mashrien/MNXArchiver) and the
 [MNXFile engine](https://github.com/Mashrien/MNXFile) separately.
 
 ## Build
+
+The `x86-64-v3` target applies only to `linux-x64` and `win-x64` NativeAOT
+builds and respects an explicit `IlcInstructionSet` override. For a baseline
+x64 build use `dotnet publish -c Release -r linux-x64 -p:IlcInstructionSet=x86-64`
+(or `win-x64` on Windows). Other architectures retain their compiler defaults.
 
 This repository contains all plugin source and ABI headers. It does not require
 the MNXArchiver source tree or the MNXFile library to build.

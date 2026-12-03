@@ -19,7 +19,7 @@ import zlib
 CANCEL = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p)
 KEY = 0xF2345678
 HEADER_LENGTH = 34
-NEGOTIATION = dict(hostVersion="2.0.0", minPluginVersion="1.0.0", maxPluginVersion="1.0.999")
+NEGOTIATION = dict(hostVersion="3.0.0", minPluginVersion="1.0.0", maxPluginVersion="2.0.999")
 
 
 def make_archive(path, data, index, protocol=5, *, encoded_index=None):
@@ -149,15 +149,15 @@ class RpaModuleTests(unittest.TestCase):
         self.assertEqual(module.mnx_plugin_abi_version(), 1)
         description = self.assert_success(self.send(b'{"operation":"describe"}'))["format"]
         self.assertEqual(description, {
-            "id": "renpy.rpa", "name": "Ren'Py RPA", "version": "1.0.3",
-            "minHostVersion": "2.0.0", "maxHostVersion": "2.1.999",
+            "id": "renpy.rpa", "name": "Ren'Py RPA", "version": "2.0.0",
+            "minHostVersion": "2.0.0", "maxHostVersion": "3.0.999",
             "extensions": [".rpa"], "versions": [{
                 "version": "3.0", "magicHex": "5250412D332E3020", "actions": 127,
             }], "currentVersion": "3.0",
         })
-        for host_version in ["2.0.0", "2.0.999", "2.1.0", "2.1.999"]:
+        for host_version in ["2.0.0", "2.0.999", "2.1.0", "2.1.999", "3.0.0", "3.0.999"]:
             self.assert_success(self.request("negotiate", hostVersion=host_version))
-        for field, value in [("hostVersion", "2.2.0"), ("minPluginVersion", "1.0.4"),
+        for field, value in [("hostVersion", "3.1.0"), ("minPluginVersion", "2.0.1"),
                              ("maxPluginVersion", "0.9.999"), ("hostVersion", None)]:
             for operation in ["negotiate", "open", "create", "add", "replace", "delete", "extract"]:
                 response = self.request(operation, **{field: value})
@@ -261,8 +261,8 @@ class RpaModuleTests(unittest.TestCase):
         make_archive(self.archive, b"ABC", {"video.mp4": [segment(34, 3)]})
         for fields, message in [
             ({"entrySize": 4}, "size changed"), ({"entryPath": "../video.mp4"}, "relative"),
-            ({"entryPath": "missing.mp4"}, "no longer exists"), ({"hostVersion": "2.2.0"}, "range"),
-            ({"minPluginVersion": "1.0.4"}, "range"), ({"operation": "open"}, "stream"),
+            ({"entryPath": "missing.mp4"}, "no longer exists"), ({"hostVersion": "3.1.0"}, "range"),
+            ({"minPluginVersion": "2.0.1"}, "range"), ({"operation": "open"}, "stream"),
         ]:
             with self.subTest(fields=fields):
                 response, handle = self.stream_open("video.mp4", 3, **fields)
